@@ -28,10 +28,10 @@ jobs:
       - name: Check out approved static reader candidate
         uses: actions/checkout@v4
         with:
-          ref: d7aaf41b0170a520e88a40568a1562d8abf2eef4
+          ref: 770426c334c3b0e57c0f898a7ba1c9d9b362d012
           persist-credentials: false
       - name: Confirm candidate pin
-        run: test "$(git rev-parse HEAD)" = "d7aaf41b0170a520e88a40568a1562d8abf2eef4"
+        run: test "$(git rev-parse HEAD)" = "770426c334c3b0e57c0f898a7ba1c9d9b362d012"
       - name: Install Node
         uses: actions/setup-node@v4
         with:
