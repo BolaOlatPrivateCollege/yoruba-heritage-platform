@@ -21,8 +21,20 @@ test('daily discovery has a readable non-JavaScript fallback',async({browser})=>
  await expect(page.locator('[data-daily-item]:visible')).toHaveCount(2);
  }finally{await context.close();}
 });
-test('story library includes seven illustrated cards and reading estimates',async({page})=>{
+test('story library includes all eight approved illustrated cards and reading estimates',async({page})=>{
  await page.goto('/tales/');
- await expect(page.locator('.tales-new-card img')).toHaveCount(7);
- for(const card of await page.locator('.tales-new-card').all())await expect(card).toContainText('min read');
+ const approved=['esu-hat-two-views','moremi-fire-in-the-reeds','sango-when-thunder-answered','ogun-path-nobody-could-open','osun-when-the-world-forgot-her','yemoja-river-that-remembered','oya-before-the-wind-changed','olokun-secrets-beneath-the-water'];
+ const cards=page.locator('.tales-new-card');
+ await expect(cards.locator('img')).toHaveCount(approved.length);
+ for(const slug of approved){
+  const card=cards.filter({has:page.locator('h3 a[href="/tales/'+slug+'/"]')});
+  await expect(card).toHaveCount(1);
+  const image=card.locator('img');
+  await expect(image).toHaveCount(1);
+  await expect(image).toHaveAttribute('alt',/\S/);
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+  if(slug==='oya-before-the-wind-changed')await expect(image).toHaveAttribute('src','/images/stories/oya/oya-cover.webp');
+ }
+ for(const card of await cards.all())await expect(card).toContainText('min read');
 });

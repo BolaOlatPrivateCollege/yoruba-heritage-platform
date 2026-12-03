@@ -4,6 +4,7 @@ import {narratedOgun} from '../src/lib/ogun-story-audio';
 import {illustratedOgun} from '../src/lib/ogun-story-art';
 import {illustratedOsun} from '../src/lib/osun-story-art';
 import {illustratedYemoja} from '../src/lib/yemoja-story-art';
+import {illustratedOya} from '../src/lib/oya-story-art';
 mkdirSync('screenshots',{recursive:true});
 const episodes=[
   {slug:'esu-hat-two-views',title:'The Hat That Divided the Road'},
@@ -40,7 +41,16 @@ for(const e of episodes){
     const fullOsun=e.slug==='osun-when-the-world-forgot-her'&&existsSync('public/audio/stories/osun/osun-full-narration.mp3');
     const yemojaPath='/audio/stories/yemoja/yemoja-full-narration.mp3';
     const fullYemoja=e.slug==='yemoja-river-that-remembered'&&existsSync('public'+yemojaPath);
-    await expect(page.locator('main audio')).toHaveCount(narrated?6:(fullOsun||fullYemoja)?1:0);
+    const oyaPath='/audio/stories/oya/oya-full-narration.mp3';
+    const fullOya=e.slug==='oya-before-the-wind-changed'&&existsSync('public'+oyaPath);
+    await expect(page.locator('main audio')).toHaveCount(narrated?6:(fullOsun||fullYemoja||fullOya)?1:0);
+    if(fullOya){
+      const player=page.locator('main audio');
+      await expect(player).toHaveAttribute('src',oyaPath);
+      await expect(player).toHaveAttribute('preload','none');
+      await expect(player).not.toHaveAttribute('autoplay','');
+      expect((await page.request.get(oyaPath)).ok()).toBe(true);
+    }
     if(fullYemoja){
       const player=page.locator('main audio');
       await expect(player).toHaveAttribute('src',yemojaPath);
@@ -54,7 +64,7 @@ for(const e of episodes){
       await expect(player).toHaveAttribute('preload','none');
       expect((await page.request.get('/audio/stories/osun/osun-full-narration.mp3')).ok()).toBe(true);
     }
-    const illustrated=illustratedOgun(e.slug)??illustratedOsun(e.slug)??illustratedYemoja(e.slug);
+    const illustrated=illustratedOgun(e.slug)??illustratedOsun(e.slug)??illustratedYemoja(e.slug)??illustratedOya(e.slug);
     await expect(page.locator('.tale-scene')).toHaveCount(illustrated?6:0);
     if(illustrated){
       for(const [i,scene] of illustrated.chapters.entries()){
